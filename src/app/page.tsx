@@ -1,22 +1,147 @@
-import Link from 'next/link';
+'use client';
 
-// Vista temporal de Inicio. En el Paso 3 (C) se reemplaza por chanchito, duendes y olla.
-export default function Home() {
+import { ButtonLink } from '@/components/ui/Button';
+import { DemoPanel } from '@/components/demo/DemoPanel';
+import { GoblinTrack } from '@/components/goblins/GoblinTrack';
+import { Piggy } from '@/components/piggy/Piggy';
+import { GoldPot } from '@/components/pot/GoldPot';
+import { ConnectButton } from '@/components/wallet/ConnectButton';
+import { useGame } from '@/hooks/useGame';
+import { useMounted } from '@/hooks/useMounted';
+import { explorerTxUrl } from '@/lib/solana/explorer';
+import { formatSol } from '@/lib/solana/split';
+import { DEMO_MODE } from '@/lib/config';
+import { piggyStage, toBig } from '@/lib/game/rules';
+import type { GameEvent } from '@/lib/types';
+
+function eventText(e: GameEvent): string {
+  switch (e.type) {
+    case 'DEPOSIT':
+      return `Depósito verificado · +${e.coins} monedas`;
+    case 'SCARED':
+      return `Espantaste a todos los duendes del día ${e.level} · +${e.coins} monedas`;
+    case 'ROBBED':
+      return `Los duendes se llevaron ${formatSol(BigInt(e.lockedLamports))} SOL a la olla`;
+    case 'EMPTY_RAID':
+      return 'Los duendes llegaron, pero el chanchito estaba vacío';
+    case 'UNLOCKED':
+      return e.by === 'coins' ? 'Rescataste la olla con 40 monedas' : 'La olla se liberó con el tiempo';
+  }
+}
+
+function Welcome() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-lg flex-col items-center justify-center gap-6 px-4 text-center">
-      <p className="text-6xl" aria-hidden>
-        🐷
+    <section className="space-y-4 rounded-3xl bg-white p-6 text-center shadow-sm ring-1 ring-zinc-100">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/art/chanchito-2.svg" alt="" className="mx-auto h-32 w-auto" />
+      <h2 className="text-xl font-bold">Ahorra antes de gastar</h2>
+      <p className="text-sm text-zinc-600">
+        Cada ingreso se divide en una sola transacción de Solana Devnet: lo disponible vuelve a tu wallet y un % va
+        directo a tu chanchito. Cuídalo de los duendes entrando cada día.
       </p>
-      <h1 className="text-3xl font-bold">Goblin Cash</h1>
-      <p className="text-zinc-600">
-        Separa tu ahorro en el mismo momento en que llega tu ingreso, con una sola transacción en Solana Devnet.
-      </p>
-      <Link
-        href="/depositar"
-        className="rounded-xl bg-violet-600 px-6 py-3 text-lg font-semibold text-white hover:bg-violet-700"
-      >
-        Depositar ingreso
-      </Link>
+      <div className="flex justify-center">
+        <ConnectButton />
+      </div>
+    </section>
+  );
+}
+
+export default function Home() {
+  const mounted = useMounted();
+  const game = useGame();
+  const { save } = game;
+
+  return (
+    <main className="mx-auto w-full max-w-lg space-y-4 px-4 pb-44 pt-6">
+      <header className="flex items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight">Goblin Cash</h1>
+          <p className="text-xs text-zinc-500">Solana Devnet</p>
+        </div>
+        {save && (
+          <div className="flex gap-2 text-sm font-semibold">
+            <span className="rounded-full bg-amber-100 px-3 py-1.5 text-amber-800" title="Monedas internas (sin valor monetario)">
+              🪙 {save.coins.balance}
+            </span>
+            <span className="rounded-full bg-orange-100 px-3 py-1.5 text-orange-800" title="Racha">
+              🔥 {save.streak.current}
+            </span>
+          </div>
+        )}
+      </header>
+
+      {!mounted ? null : !save ? (
+        game.owner === null ? (
+          <Welcome />
+        ) : (
+          <div className="h-64 animate-pulse rounded-3xl bg-zinc-100" />
+        )
+      ) : (
+        <>
+          <ConnectButton />
+          <Piggy
+            lamports={game.piggyLamports}
+            lockedLamports={save.pot.lockedLamports}
+            goalLamports={save.settings.goalLamports}
+            vault={save.vaultAddress}
+          />
+          <ButtonLink href="/depositar" size="lg" className="w-full">
+            Depositar ingreso · {save.settings.savePercent}% al Chanchito
+          </ButtonLink>
+          <GoblinTrack
+            level={game.level}
+            scene={game.scene}
+            tapsNeeded={game.tapsNeeded}
+            streak={save.streak.current}
+            piggyStage={piggyStage(game.piggyLamports ?? 0n, toBig(save.settings.goalLamports))}
+            events={save.events}
+            onTap={game.tapGoblin}
+          />
+          <GoldPot pot={save.pot} coins={save.coins.balance} now={game.now} onRedeem={game.redeem} />
+          <DemoPanel demoOffsetMs={save.clock.demoOffsetMs} onAddDay={game.addDay} onReset={game.resetDemo} />
+
+          {save.events.length > 0 && (
+            <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-zinc-100">
+              <p className="mb-2 text-sm font-medium text-zinc-700">Actividad</p>
+              <ul className="space-y-2 text-sm">
+                {save.events.slice(0, 6).map((e, i) => (
+                  <li key={`${e.type}-${e.at}-${i}`} className="flex items-center justify-between gap-2 text-zinc-600">
+                    <span>{eventText(e)}</span>
+                    {e.type === 'DEPOSIT' && (
+                      <a
+                        href={explorerTxUrl(e.signature)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="shrink-0 text-xs text-violet-700 underline"
+                      >
+                        Explorer
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
+      )}
+
+      {/* Botón de demo siempre visible, flotando sobre la barra de navegación */}
+      {save && DEMO_MODE && (
+        <div
+          className="pointer-events-none fixed inset-x-0 z-30 px-4"
+          style={{ bottom: 'calc(4.5rem + env(safe-area-inset-bottom, 0px))' }}
+        >
+          <div className="mx-auto flex max-w-lg justify-end">
+            <button
+              type="button"
+              onClick={game.addDay}
+              className="pointer-events-auto rounded-full bg-zinc-900 px-5 py-3 text-sm font-semibold text-white shadow-xl ring-4 ring-white hover:bg-zinc-800 active:scale-95"
+            >
+              🧪 Modo Demo: +1 día
+            </button>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

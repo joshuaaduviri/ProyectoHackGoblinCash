@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" role="img" aria-label="Duende">
+  <!-- Arte original de Goblin Cash -->
+  <ellipse cx="60" cy="134" rx="30" ry="5" fill="#000" opacity="0.12"/>
+  <!-- cuerpo con saco -->
+  <path d="M34 128 Q30 92 60 88 Q90 92 86 128 Z" fill="#5b3a8c" stroke="#3a2260" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M60 92 L60 126" stroke="#3a2260" stroke-width="2" opacity="0.5"/>
+  <!-- manos traviesas -->
+  <circle cx="30" cy="106" r="7" fill="#8fd16a" stroke="#4d8a2e" stroke-width="3"/>
+  <circle cx="92" cy="104" r="7" fill="#8fd16a" stroke="#4d8a2e" stroke-width="3"/>
+  <!-- orejas puntiagudas -->
+  <path d="M30 58 L4 44 L28 72 Z" fill="#8fd16a" stroke="#4d8a2e" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M90 58 L116 44 L92 72 Z" fill="#8fd16a" stroke="#4d8a2e" stroke-width="3" stroke-linejoin="round"/>
+  <!-- cabeza -->
+  <ellipse cx="60" cy="64" rx="32" ry="28" fill="#a6e07f" stroke="#4d8a2e" stroke-width="3"/>
+  <!-- gorro -->
+  <path d="M28 52 Q36 10 70 4 Q66 20 92 50 Q60 38 28 52 Z" fill="#e0457b" stroke="#a52a57" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="70" cy="5" r="6" fill="#ffd54a" stroke="#c99a06" stroke-width="2"/>
+  <path d="M28 52 Q60 40 92 50" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.85"/>
+  <!-- ojos -->
+  <ellipse cx="47" cy="64" rx="8" ry="9" fill="#fff7c2" stroke="#4d8a2e" stroke-width="2"/>
+  <ellipse cx="73" cy="64" rx="8" ry="9" fill="#fff7c2" stroke="#4d8a2e" stroke-width="2"/>
+  <circle cx="49" cy="66" r="4" fill="#2b1a3d"/><circle cx="75" cy="66" r="4" fill="#2b1a3d"/>
+  <path d="M38 54 L54 58" stroke="#2f5a1a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M82 54 L66 58" stroke="#2f5a1a" stroke-width="3" stroke-linecap="round"/>
+  <!-- nariz y sonrisa pícara -->
+  <ellipse cx="60" cy="74" rx="5" ry="4" fill="#7cc257"/>
+  <path d="M46 80 Q60 92 74 80" stroke="#2f5a1a" stroke-width="3" fill="#fff" stroke-linejoin="round"/>
+  <path d="M55 82 L57 86 L59 82" fill="#fff" stroke="#2f5a1a" stroke-width="1.5"/>
+</svg>

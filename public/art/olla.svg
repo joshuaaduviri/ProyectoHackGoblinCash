@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 170" role="img" aria-label="Olla de Oro">
+  <!-- Arte original de Goblin Cash -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe37a"/><stop offset="1" stop-color="#f2b705"/>
+    </linearGradient>
+    <linearGradient id="pot" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2d2a3e"/><stop offset="0.45" stop-color="#4a4663"/><stop offset="1" stop-color="#1f1d2b"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="100" cy="162" rx="64" ry="7" fill="#000" opacity="0.12"/>
+  <!-- montaña de monedas -->
+  <g stroke="#c99a06" stroke-width="2">
+    <ellipse cx="100" cy="62" rx="62" ry="16" fill="url(#g)"/>
+    <ellipse cx="78" cy="48" rx="14" ry="6" fill="#ffd54a"/>
+    <ellipse cx="104" cy="40" rx="14" ry="6" fill="#ffd54a"/>
+    <ellipse cx="126" cy="50" rx="14" ry="6" fill="#ffd54a"/>
+    <ellipse cx="92" cy="30" rx="13" ry="5.5" fill="#ffe37a"/>
+    <ellipse cx="116" cy="26" rx="12" ry="5" fill="#ffe37a"/>
+  </g>
+  <path d="M60 22 L63 30 L71 33 L63 36 L60 44 L57 36 L49 33 L57 30 Z" fill="#fff6c4"/>
+  <path d="M146 14 L148 20 L154 22 L148 24 L146 30 L144 24 L138 22 L144 20 Z" fill="#fff6c4"/>
+  <!-- asas -->
+  <path d="M34 82 Q14 86 22 108" stroke="#1f1d2b" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <path d="M166 82 Q186 86 178 108" stroke="#1f1d2b" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <!-- cuerpo -->
+  <path d="M36 72 Q28 150 100 152 Q172 150 164 72 Z" fill="url(#pot)" stroke="#16141f" stroke-width="3" stroke-linejoin="round"/>
+  <!-- borde -->
+  <rect x="28" y="62" width="144" height="18" rx="9" fill="#3b3852" stroke="#16141f" stroke-width="3"/>
+  <ellipse cx="72" cy="104" rx="10" ry="22" fill="#fff" opacity="0.12" transform="rotate(14 72 104)"/>
+  <!-- patas -->
+  <rect x="58" y="146" width="14" height="14" rx="5" fill="#1f1d2b"/>
+  <rect x="128" y="146" width="14" height="14" rx="5" fill="#1f1d2b"/>
+  <!-- trébol dorado -->
+  <g fill="#ffd54a" stroke="#c99a06" stroke-width="1.5" transform="translate(100 112)">
+    <circle cx="-7" cy="-5" r="7"/><circle cx="7" cy="-5" r="7"/><circle cx="0" cy="-15" r="7"/>
+    <path d="M0 -4 Q2 8 6 14" stroke="#c99a06" stroke-width="3" fill="none"/>
+  </g>
+</svg>

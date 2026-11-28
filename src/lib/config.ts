@@ -24,8 +24,11 @@ export const VAULT_POLL_MS = 15_000;
 // ── Juego ────────────────────────────────────────────────────────────────────
 export const DAY_MS = 86_400_000;
 export const MAX_GOBLIN_LEVEL = 4;
-export const TAPS_PER_LEVEL = 3; // toques = nivel × 3
-export const SCARE_REWARD_UNIT = 10; // monedas = 10 × (4 − nivel)
+// Duendes en escena por nivel (día 0..4) y toques que necesita CADA duende.
+export const GOBLINS_PER_LEVEL = [0, 3, 3, 4, 0] as const;
+export const TAPS_PER_GOBLIN = [0, 2, 2, 3, 0] as const;
+export const GOBLIN_REWARD = 5; // monedas por duende espantado
+export const SCARE_REWARD_UNIT = 10; // bono al limpiar la escena = 10 × (4 − nivel): premia entrar temprano
 export const DEPOSIT_REWARD = 10;
 export const POT_LOCK_MS = 3 * DAY_MS;
 export const UNLOCK_COST = 40;
@@ -33,3 +36,4 @@ export const RECONCILE_MS = 30_000;
 export const MAX_DEPOSITS = 50;
 export const MAX_EVENTS = 20;
 export const STORAGE_PREFIX = 'goblincash:v1:';
+export const DEFAULT_GOAL_LAMPORTS = 1_000_000_000n; // meta del chanchito: 1 SOL

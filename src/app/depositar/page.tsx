@@ -1,8 +1,9 @@
 'use client';
 
-import Link from 'next/link';
+import { PageHeader } from '@/components/ui/Card';
 import { ConnectButton } from '@/components/wallet/ConnectButton';
 import { DepositForm } from '@/components/deposit/DepositForm';
+import { useGame } from '@/hooks/useGame';
 import { useVault } from '@/hooks/useVault';
 import { explorerAddressUrl, shortAddress } from '@/lib/solana/explorer';
 import { formatSol } from '@/lib/solana/split';
@@ -28,22 +29,31 @@ function VaultCard() {
 }
 
 export default function DepositarPage() {
+  const game = useGame(); // Paso 2: el depósito verificado dispara DEPOSIT_CONFIRMED (+10 monedas)
   return (
-    <main className="mx-auto max-w-lg space-y-6 px-4 py-8">
-      <div className="flex items-center justify-between">
-        <Link href="/" className="text-sm text-zinc-500 hover:underline">
-          ← Inicio
-        </Link>
-        <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-800">Devnet</span>
-      </div>
-      <h1 className="text-2xl font-bold">Depositar ingreso</h1>
+    <main className="mx-auto w-full max-w-lg space-y-5 px-4 pb-28 pt-6">
+      <PageHeader
+        title="Depositar ingreso"
+        right={<span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-800">Devnet</span>}
+      />
       <p className="text-sm text-zinc-600">
         Una sola transacción firmada por tu wallet, con dos transferencias del System Program: el (100−X)% queda en tu
         cuenta principal (la wallet conectada) y el X% va a tu Chanchito.
       </p>
       <ConnectButton />
       <VaultCard />
-      <DepositForm />
+      {game.save && (
+        <p className="text-sm text-zinc-600">
+          🪙 {game.save.coins.balance} monedas · cada depósito verificado suma +10
+        </p>
+      )}
+      {/* key: al cargar los Ajustes de esta wallet, el formulario arranca con su % y destino guardados */}
+      <DepositForm
+        key={game.save ? `${game.save.owner}:${game.save.settings.savePercent}:${game.save.settings.spendingAddress ?? ''}` : 'sin-ajustes'}
+        defaultPercent={game.save?.settings.savePercent}
+        defaultSpendingAddress={game.save?.settings.spendingAddress}
+        onConfirmed={game.depositConfirmed}
+      />
     </main>
   );
 }

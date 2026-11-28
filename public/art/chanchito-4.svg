@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 180" role="img" aria-label="Chanchito etapa 4">
+  <defs>
+    <clipPath id="body"><ellipse cx="110" cy="98" rx="71" ry="51"/></clipPath>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe37a"/><stop offset="1" stop-color="#f2b705"/>
+    </linearGradient>
+  </defs>
+  <path d="M30 30 L33 37 L40 40 L33 43 L30 50 L27 43 L20 40 L27 37 Z" fill="#ffd54a"/><path d="M196 26 L198.4 31.6 L204 34 L198.4 36.4 L196 42 L193.6 36.4 L188 34 L193.6 31.6 Z" fill="#ffd54a"/><path d="M204 143 L206.1 147.9 L211 150 L206.1 152.1 L204 157 L201.9 152.1 L197 150 L201.9 147.9 Z" fill="#ffd54a"/>
+  <path d="M40 96 c-18 -6 -22 -26 -8 -28 c11 -1 9 15 -2 13" stroke="#e26b9a" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <g fill="#f28fb5" stroke="#e26b9a" stroke-width="3">
+    <rect x="62" y="126" width="20" height="32" rx="8"/><rect x="90" y="132" width="20" height="28" rx="8"/>
+    <rect x="124" y="132" width="20" height="28" rx="8"/><rect x="152" y="126" width="20" height="32" rx="8"/>
+  </g>
+  <path d="M72 54 L84 22 L102 48 Z" fill="#f28fb5" stroke="#e26b9a" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="110" cy="98" rx="74" ry="54" fill="#ffd1e2" stroke="#e26b9a" stroke-width="4"/>
+  <g clip-path="url(#body)">
+    <rect x="30" y="46" width="160" height="108" fill="url(#gold)"/>
+    <ellipse cx="60" cy="48" rx="11" ry="5" fill="#ffd54a" stroke="#c99a06" stroke-width="2"/><ellipse cx="82" cy="52" rx="11" ry="5" fill="#ffd54a" stroke="#c99a06" stroke-width="2"/><ellipse cx="104" cy="48" rx="11" ry="5" fill="#ffd54a" stroke="#c99a06" stroke-width="2"/><ellipse cx="126" cy="52" rx="11" ry="5" fill="#ffd54a" stroke="#c99a06" stroke-width="2"/><ellipse cx="148" cy="48" rx="11" ry="5" fill="#ffd54a" stroke="#c99a06" stroke-width="2"/><ellipse cx="166" cy="52" rx="11" ry="5" fill="#ffd54a" stroke="#c99a06" stroke-width="2"/>
+  </g>
+  <ellipse cx="82" cy="72" rx="26" ry="12" fill="#fff" opacity="0.45" transform="rotate(-18 82 72)"/>
+  <path d="M120 48 L138 18 L150 50 Z" fill="#f7a6c6" stroke="#e26b9a" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="94" y="44" width="32" height="8" rx="4" fill="#9d3b66"/>
+  <ellipse cx="182" cy="100" rx="18" ry="15" fill="#f7a6c6" stroke="#e26b9a" stroke-width="3"/>
+  <ellipse cx="176" cy="100" rx="3" ry="5" fill="#9d3b66"/><ellipse cx="188" cy="100" rx="3" ry="5" fill="#9d3b66"/>
+  <path d="M143 80 q7 -8 14 0" stroke="#3b1d2a" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="160" cy="110" rx="8" ry="5" fill="#ff7fae" opacity="0.6"/>
+</svg>
