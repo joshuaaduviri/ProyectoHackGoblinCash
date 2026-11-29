@@ -5,7 +5,7 @@ import {
   LAMPORTS_PER_SOL,
   MIN_DEPOSIT_LAMPORTS,
   RENT_EXEMPT_ZERO_FALLBACK,
-  SAVE_PERCENTS,
+  TREASURY_ADDRESS,
 } from '@/lib/config';
 import type { SavePercent } from '@/lib/types';
 import { client } from './client';
@@ -84,8 +84,8 @@ export async function prepareSplitDeposit(input: {
     throw new SplitError('BELOW_MIN', `El monto mínimo es ${formatSol(MIN_DEPOSIT_LAMPORTS)} SOL.`);
 
   // 3. Porcentaje
-  if (!SAVE_PERCENTS.includes(input.percent)) throw new SplitError('INVALID_PERCENT', 'Porcentaje inválido.');
-
+  if (!Number.isInteger(input.percent) || input.percent < 1 || input.percent > 50)
+    throw new SplitError('INVALID_PERCENT', 'El porcentaje debe ser un número entero entre 1 y 50.');
   // 4. Destino del (100 − X)%: por defecto la CUENTA PRINCIPAL (la wallet conectada).
   //    Otra billetera es solo un destino opcional.
   const vault = await deriveVault(payer);
@@ -133,5 +133,22 @@ export async function sendPreparedSplit(p: PreparedSplit): Promise<Signature> {
   if (client.payer.address !== p.payer)
     throw new SplitError('NOT_CONNECTED', 'Cambiaste de cuenta en Phantom. Vuelve a intentarlo.');
   const result = await client.sendTransaction(buildSplitInstructions(p));
+  return result.context.signature;
+}
+/** Penalización por rescatar la Olla de Oro: una transferencia de tu wallet a la tesorería. */
+export async function payUnlockFee(feeLamports: bigint): Promise<Signature> {
+  if (!TREASURY_ADDRESS || !isAddress(TREASURY_ADDRESS))
+    throw new SplitError('INVALID_SPENDING', 'Falta configurar NEXT_PUBLIC_TREASURY_ADDRESS en .env.local.');
+  const connected = client.wallet.getState().connected;
+  if (!connected?.signer) throw new SplitError('NOT_CONNECTED', 'Conecta tu wallet Phantom en Devnet.');
+  const payerBal = await getLamports(address(connected.account.address));
+  if (payerBal < feeLamports + BASE_FEE_LAMPORTS)
+    throw new SplitError(
+      'INSUFFICIENT_FUNDS',
+      `Necesitas ${formatSol(feeLamports + BASE_FEE_LAMPORTS)} SOL para pagar la penalización.`,
+    );
+  const result = await client.sendTransaction([
+    getTransferSolInstruction({ source: client.payer, destination: address(TREASURY_ADDRESS), amount: lamports(feeLamports) }),
+  ]);
   return result.context.signature;
 }

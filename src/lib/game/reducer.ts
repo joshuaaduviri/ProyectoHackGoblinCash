@@ -1,11 +1,26 @@
 import { DAY_MS, DEPOSIT_REWARD, MAX_DEPOSITS, MAX_EVENTS, POT_LOCK_MS, UNLOCK_COST } from '@/lib/config';
 import type { GameAction, GameEvent, GameSave } from '@/lib/types';
 import { createSave } from '@/lib/storage/save';
-import { freshScene, goblinLevel, goblinReward, piggyLamports, sceneFor, scareReward, tapsRequired, toBig, waveReward } from './rules';
+import { nowMs } from './clock';
+import {
+  freshScene,
+  goblinLevel,
+  goblinReward,
+  inactiveDays,
+  nextDemoDay,
+  piggyLamports,
+  sceneFor,
+  scareReward,
+  tapsRequired,
+  toBig,
+  waveReward,
+} from './rules';
 
 const pushEvent = (events: GameEvent[], e: GameEvent) => [e, ...events].slice(0, MAX_EVENTS);
 
 const emptyPot = (): GameSave['pot'] => ({ status: 'EMPTY', lockedLamports: '0', lockedAt: null, unlockAt: null });
+
+const clampPercent = (n: number) => Math.min(50, Math.max(1, Math.round(n)));
 
 /** Reducer puro: mismo estado + misma acción → mismo resultado. Devuelve `state` tal cual si nada cambia. */
 export function gameReducer(state: GameSave, action: GameAction): GameSave {
@@ -25,7 +40,7 @@ export function gameReducer(state: GameSave, action: GameAction): GameSave {
         s = { ...s, pot: emptyPot(), events: pushEvent(s.events, { type: 'UNLOCKED', at: now, by: 'time' }) };
       }
 
-      // 2. Después, si los duendes llegaron (nivel 4), el robo.
+      // 2. Después, si los duendes llegaron (nivel 4 = día 30), el robo.
       if (goblinLevel(s.goblins.lastVisitAt, now) === 4) {
         const visible = piggyLamports(vaultLamports, s);
         const base = { ...s, goblins: { lastVisitAt: now, scene: freshScene(0) }, streak: { ...s.streak, current: 0 } };
@@ -89,23 +104,46 @@ export function gameReducer(state: GameSave, action: GameAction): GameSave {
     }
 
     case 'REDEEM_UNLOCK': {
-      if (state.pot.status !== 'LOCKED' || state.coins.balance < UNLOCK_COST) return state;
+      const by = action.by ?? 'coins';
+      if (state.pot.status !== 'LOCKED') return state;
+      if (by === 'coins' && state.coins.balance < UNLOCK_COST) return state;
       return {
         ...state,
         pot: emptyPot(),
         goblins: { lastVisitAt: action.now, scene: freshScene(0) }, // rescate: el chanchito vuelve a Día 0
-        coins: { ...state.coins, balance: state.coins.balance - UNLOCK_COST },
-        events: pushEvent(state.events, { type: 'UNLOCKED', at: action.now, by: 'coins' }),
+        coins: by === 'coins' ? { ...state.coins, balance: state.coins.balance - UNLOCK_COST } : state.coins,
+        events: pushEvent(state.events, { type: 'UNLOCKED', at: action.now, by }),
       };
     }
 
-    case 'DEMO_ADD_DAY':
-      return { ...state, clock: { demoOffsetMs: state.clock.demoOffsetMs + DAY_MS } };
+    case 'DEMO_ADD_DAY': {
+      // Modo Demo: salta directo al siguiente día clave (5, 8, 12, 16, 20, 24, 27, 29, 30).
+      const now = action.now ?? nowMs(state.clock.demoOffsetMs);
+      const days = inactiveDays(state.goblins.lastVisitAt, now);
+      const jumpDays = Math.max(1, nextDemoDay(days) - days);
+      return { ...state, clock: { demoOffsetMs: state.clock.demoOffsetMs + jumpDays * DAY_MS } };
+    }
 
-    case 'SET_PERCENT':
-      return state.settings.savePercent === action.percent
+    case 'SET_PERCENT': {
+      const percent = clampPercent(action.percent);
+      return state.settings.savePercent === percent
         ? state
-        : { ...state, settings: { ...state.settings, savePercent: action.percent } };
+        : { ...state, settings: { ...state.settings, savePercent: percent } };
+    }
+
+    case 'SET_GOAL': {
+      let goal: bigint;
+      try {
+        goal = BigInt(action.goalLamports);
+      } catch {
+        return state;
+      }
+      if (goal <= 0n) return state;
+      return {
+        ...state,
+        settings: { ...state.settings, goalLamports: goal.toString(), savePercent: clampPercent(action.percent), setupDone: true },
+      };
+    }
 
     case 'SET_SPENDING_ADDRESS':
       return { ...state, settings: { ...state.settings, spendingAddress: action.address || null } };

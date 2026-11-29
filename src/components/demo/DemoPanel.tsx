@@ -3,7 +3,13 @@
 import { useState } from 'react';
 import { DAY_MS, DEMO_MODE } from '@/lib/config';
 
-export function DemoPanel(props: { demoOffsetMs: number; onAddDay: () => void; onReset: () => void }) {
+export function DemoPanel(props: {
+  demoOffsetMs: number;
+  /** Días sin entrar (0 a 30). Si se pasa, reemplaza al total acumulado del reloj virtual. */
+  daysInactive?: number;
+  onAddDay: () => void;
+  onReset: () => void;
+}) {
   const [confirming, setConfirming] = useState(false);
   if (!DEMO_MODE) return null;
   const days = Math.round(props.demoOffsetMs / DAY_MS);
@@ -12,7 +18,11 @@ export function DemoPanel(props: { demoOffsetMs: number; onAddDay: () => void; o
     <section className="rounded-3xl border-2 border-dashed border-violet-300 bg-violet-50/60 p-4">
       <div className="mb-3 flex items-center justify-between">
         <p className="text-sm font-semibold text-violet-800">🧪 Modo Demo</p>
-        <p className="text-xs text-violet-700">Reloj virtual: +{days} día{days === 1 ? '' : 's'}</p>
+        <p className="text-xs text-violet-700">
+          {props.daysInactive !== undefined
+            ? `Día ${props.daysInactive} sin entrar · el robo es al día 30`
+            : `Reloj virtual: +${days} día${days === 1 ? '' : 's'}`}
+        </p>
       </div>
       <div className="flex flex-wrap gap-2">
         <button
@@ -20,7 +30,7 @@ export function DemoPanel(props: { demoOffsetMs: number; onAddDay: () => void; o
           onClick={props.onAddDay}
           className="flex-1 rounded-2xl bg-violet-600 px-4 py-3 font-semibold text-white hover:bg-violet-700"
         >
-          Modo Demo: +1 día
+          Modo Demo: siguiente evento
         </button>
         {confirming ? (
           <div className="flex flex-1 gap-2">
@@ -53,7 +63,8 @@ export function DemoPanel(props: { demoOffsetMs: number; onAddDay: () => void; o
         )}
       </div>
       <p className="mt-2 text-xs text-violet-700">
-        Reiniciar borra monedas, racha y olla de esta wallet. Tus SOL on-chain no cambian.
+        Cada toque salta al siguiente día clave (5, 8, 12, 16, 20, 24, 27, 29 y 30). Reiniciar borra monedas, racha y
+        olla de esta wallet. Tus SOL on-chain no cambian.
       </p>
     </section>
   );

@@ -72,3 +72,41 @@ body {
   .gc-hit, .gc-peek, .gc-climb, .gc-carry, .gc-glow { animation: none; }
   .gc-run-left, .gc-run-right, .gc-float { animation-duration: 0.01s; }
 }
+/* ───────── Paleta "Arena" (estilo Clash Royale): arena, dorado y café ─────────
+   Pega este bloque al FINAL de src/app/globals.css (Tailwind v4).
+   Redefine los colores `violet` (botones y acentos → dorado y café)
+   y `zinc` (grises → arena y café), así no hay que tocar cada componente. */
+
+@theme {
+  /* violet → dorado / café (el 600 es el color de los botones, con texto blanco) */
+  --color-violet-50: #fef8e4;
+  --color-violet-100: #fdefc4;
+  --color-violet-200: #fbe19a;
+  --color-violet-300: #f7cc62;
+  --color-violet-400: #f2b632;
+  --color-violet-500: #e09a1a;
+  --color-violet-600: #b45f06;
+  --color-violet-700: #8f4a05;
+  --color-violet-800: #6b3a12;
+  --color-violet-900: #4a2810;
+  --color-violet-950: #2e1809;
+
+  /* zinc → arena / café */
+  --color-zinc-50: #fbf6ea;
+  --color-zinc-100: #f3ead3;
+  --color-zinc-200: #e8d9b5;
+  --color-zinc-300: #d6c195;
+  --color-zinc-400: #a98f63;
+  --color-zinc-500: #7d6644;
+  --color-zinc-600: #5e4a2f;
+  --color-zinc-700: #473521;
+  --color-zinc-800: #33251a;
+  --color-zinc-900: #231810;
+  --color-zinc-950: #170f09;
+}
+
+/* Fondo de arena para toda la app */
+body {
+  background: linear-gradient(180deg, #f2e3b8 0%, #e8d29a 100%) fixed;
+  color: #33251a;
+}

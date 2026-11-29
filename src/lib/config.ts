@@ -37,3 +37,6 @@ export const MAX_DEPOSITS = 50;
 export const MAX_EVENTS = 20;
 export const STORAGE_PREFIX = 'goblincash:v1:';
 export const DEFAULT_GOAL_LAMPORTS = 1_000_000_000n; // meta del chanchito: 1 SOL
+
+export const TREASURY_ADDRESS = process.env.NEXT_PUBLIC_TREASURY_ADDRESS || '';
+export const UNLOCK_FEE_MIN_LAMPORTS = 1_000_000n; // 0.001 SOL

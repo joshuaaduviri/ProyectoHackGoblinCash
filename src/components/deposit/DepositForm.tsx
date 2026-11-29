@@ -3,12 +3,19 @@
 import { useState, type FormEvent } from 'react';
 import { useConnectedWallet } from '@solana/kit-plugin-wallet/react';
 import { useSplitDeposit } from '@/hooks/useSplitDeposit';
-import { DEFAULT_SAVE_PERCENT, FAUCET_URL, SAVE_PERCENTS } from '@/lib/config';
+import { DEFAULT_SAVE_PERCENT, FAUCET_URL } from '@/lib/config';
 import { client } from '@/lib/solana/client';
 import { shortAddress } from '@/lib/solana/explorer';
 import { formatSol, solToLamports, splitLamports } from '@/lib/solana/split';
 import type { DepositRecord, SavePercent } from '@/lib/types';
 import { TxResult } from './TxResult';
+
+const MIN_PERCENT = 1;
+const MAX_PERCENT = 50;
+const PRESETS = [5, 10, 20, 30, 50];
+
+const clampPercent = (n: number) =>
+  Number.isFinite(n) ? Math.min(MAX_PERCENT, Math.max(MIN_PERCENT, Math.round(n))) : MIN_PERCENT;
 
 function preview(amount: string, percent: SavePercent) {
   try {
@@ -33,7 +40,7 @@ export function DepositForm(props: {
   const connected = useConnectedWallet(client);
   const mainAccount = connected?.account.address ?? null;
   const [amount, setAmount] = useState('0.5');
-  const [percent, setPercent] = useState<SavePercent>(props.defaultPercent ?? DEFAULT_SAVE_PERCENT);
+  const [percent, setPercent] = useState<SavePercent>(clampPercent(props.defaultPercent ?? DEFAULT_SAVE_PERCENT));
   const [useOther, setUseOther] = useState(Boolean(props.defaultSpendingAddress));
   const [other, setOther] = useState(props.defaultSpendingAddress ?? '');
   const { status, result, error, send, reset } = useSplitDeposit({
@@ -48,6 +55,7 @@ export function DepositForm(props: {
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (!split) return;
     void send(amount, percent);
   };
 
@@ -73,19 +81,40 @@ export function DepositForm(props: {
             className="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-lg outline-none focus:border-violet-500"
             placeholder="0.5"
           />
+          {amount.trim() !== '' && !split && (
+            <span className="text-xs text-red-600">Escribe un monto válido mayor a 0 (por ejemplo 0.5).</span>
+          )}
         </label>
 
-        <fieldset className="space-y-1.5">
-          <legend className="text-sm font-medium text-zinc-700">% de ahorro al Chanchito</legend>
-          <div className="flex gap-2">
-            {SAVE_PERCENTS.map((p) => (
+        <fieldset className="space-y-2">
+          <legend className="flex w-full items-baseline justify-between text-sm font-medium text-zinc-700">
+            <span>% de ahorro al Chanchito</span>
+            <span className="text-2xl font-bold text-violet-700">{percent}%</span>
+          </legend>
+          <input
+            type="range"
+            min={MIN_PERCENT}
+            max={MAX_PERCENT}
+            step={1}
+            value={percent}
+            onChange={(e) => setPercent(clampPercent(Number(e.target.value)))}
+            disabled={busy}
+            aria-label="Porcentaje de ahorro"
+            className="w-full accent-violet-600"
+          />
+          <div className="flex justify-between text-xs text-zinc-500">
+            <span>{MIN_PERCENT}%</span>
+            <span>{MAX_PERCENT}%</span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {PRESETS.map((p) => (
               <button
                 key={p}
                 type="button"
                 onClick={() => setPercent(p)}
                 disabled={busy}
                 aria-pressed={percent === p}
-                className={`flex-1 rounded-xl border px-3 py-2 font-medium ${
+                className={`flex-1 rounded-xl border px-3 py-1.5 text-sm font-medium ${
                   percent === p ? 'border-violet-600 bg-violet-600 text-white' : 'border-zinc-300 hover:bg-zinc-50'
                 }`}
               >
@@ -136,10 +165,10 @@ export function DepositForm(props: {
 
         <button
           type="submit"
-          disabled={busy || !connected}
+          disabled={busy || !connected || !split}
           className="w-full rounded-xl bg-violet-600 px-4 py-3 text-lg font-semibold text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {!connected ? 'Conecta tu wallet primero' : busy ? 'Procesando…' : 'Dividir y ahorrar'}
+          {!connected ? 'Conecta tu wallet primero' : busy ? 'Procesando…' : `Dividir y ahorrar ${percent}%`}
         </button>
 
         {busy && <p className="text-sm text-zinc-600">{STATUS_TEXT[status]}</p>}

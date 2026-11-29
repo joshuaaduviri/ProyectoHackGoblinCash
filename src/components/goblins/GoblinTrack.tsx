@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useState, type KeyboardEvent } from 'react';
-import { goblinReward, scareReward } from '@/lib/game/rules';
+import { crackStage, goblinReward, scareReward } from '@/lib/game/rules';
 import { formatSol } from '@/lib/solana/split';
 import type { GameEvent, GoblinLevel, GoblinScene } from '@/lib/types';
 
@@ -47,8 +47,8 @@ const DAY_LABEL: Record<GoblinLevel, { title: string; text: string; tone: string
 };
 
 const SKY: Record<GoblinLevel, [string, string]> = {
-  0: ['#e0f2fe', '#fdf2f8'],
-  1: ['#e0f2fe', '#fef9c3'],
+  0: ['#bfe3f7', '#fdeab0'],
+  1: ['#c9e6f2', '#fbe39a'],
   2: ['#fde68a', '#fed7aa'],
   3: ['#fca5a5', '#fde68a'],
   4: ['#312e81', '#7c3aed'],
@@ -172,6 +172,8 @@ export function GoblinTrack(props: {
   tapsNeeded: number;
   streak: number;
   piggyStage: 0 | 1 | 2 | 3 | 4;
+  /** Día real de inactividad (5, 8, 12... 30). Opcional: solo cambia el texto de la etiqueta. */
+  realDay?: number;
   events: GameEvent[];
   onTap: (goblin: number) => void;
 }) {
@@ -181,19 +183,27 @@ export function GoblinTrack(props: {
   const [justScared, setJustScared] = useState<Record<string, boolean>>({}); // `${level}:${i}` → mostrar la huida
   const [robbery, dismissRobbery] = useFreshEvent(props.events, 'ROBBED', 7000);
   const [cleared, dismissCleared] = useFreshEvent(props.events, 'SCARED', 3500);
+  const [emptyRaid, dismissEmptyRaid] = useFreshEvent(props.events, 'EMPTY_RAID', 6000);
 
   const active = level >= 1 && level <= 3;
   const spots = active ? SPOTS[level as 1 | 2 | 3] : [];
-  const showDay: GoblinLevel = robbery ? 4 : level;
-  const label = DAY_LABEL[showDay];
+  const showDay: GoblinLevel = robbery || emptyRaid ? 4 : level;
+  const label =
+    emptyRaid && !robbery
+      ? { title: 'Día 30 · Chanchito vacío', text: 'Los duendes llegaron y no encontraron nada que llevarse.', tone: 'bg-zinc-200 text-zinc-800' }
+      : DAY_LABEL[showDay];
   const [skyTop, skyBottom] = SKY[showDay];
   const reward = goblinReward(level);
-  const left = scene.hits.filter((h) => h < tapsNeeded).length;
+  // Carpa y picos desde el día 20; grietas desde el día 24. Sin realDay (demo antiguo) se muestran en el nivel 3.
+  const tentsOn = level === 3 && (props.realDay === undefined || props.realDay >= 20);
+  const cracks = props.realDay === undefined ? (level === 3 ? 1 : 0) : crackStage(props.realDay);
+  const left = spots.filter((_, i) => (scene.hits[i] ?? 0) < tapsNeeded).length;
+  const title = props.realDay && level >= 1 && !robbery ? label.title.replace(/^Día \d+/, `Día ${props.realDay}`) : label.title;
 
   const tap = (i: number) => {
-    if (!active || scene.hits[i] >= tapsNeeded) return;
+    if (!active || (scene.hits[i] ?? 0) >= tapsNeeded) return;
     setHitKeys((k) => ({ ...k, [i]: (k[i] ?? 0) + 1 }));
-    if (scene.hits[i] + 1 >= tapsNeeded) setJustScared((s) => ({ ...s, [`${level}:${i}`]: true }));
+    if ((scene.hits[i] ?? 0) + 1 >= tapsNeeded) setJustScared((s) => ({ ...s, [`${level}:${i}`]: true }));
     if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(12);
     props.onTap(i);
   };
@@ -201,7 +211,7 @@ export function GoblinTrack(props: {
   return (
     <section className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-zinc-100">
       <div className="flex items-center justify-between gap-2 px-5 pt-4">
-        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${label.tone}`}>{label.title}</span>
+        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${label.tone}`}>{title}</span>
         <span className="rounded-full bg-orange-50 px-2.5 py-1 text-xs font-medium text-orange-700">🔥 Racha {props.streak}</span>
       </div>
       <p className="px-5 pt-1.5 text-sm text-zinc-600">{label.text}</p>
@@ -248,12 +258,45 @@ export function GoblinTrack(props: {
                 </g>
               ))}
             </g>
+          ) : emptyRaid ? (
+            // ── Día 30 con el chanchito vacío: los duendes no se llevan nada ──
+            <g>
+              <image href="/art/chanchito-0.svg" x={PIG.x} y={PIG.y} width={PIG.w} height={PIG.h} />
+              <text x="190" y="84" fontSize="22">🫗</text>
+              {[0, 1, 2].map((i) => (
+                <g key={i} transform={`translate(${70 + i * 130} ${244 - (i % 2) * 6})`}>
+                  <g className="gc-sprite gc-bob" style={{ animationDelay: `${i * 0.2}s` }}>
+                    <image href="/art/duende.svg" x={-21} y={-50} width={43} height={50} />
+                  </g>
+                  <text x="0" y="-56" textAnchor="middle" fontSize="16">😠</text>
+                </g>
+              ))}
+            </g>
           ) : (
             <>
               {/* chanchito */}
               <g className={level === 3 ? 'gc-sprite gc-hit' : ''}>
                 <image href={`/art/chanchito-${props.piggyStage}.svg`} x={PIG.x} y={PIG.y} width={PIG.w} height={PIG.h} />
               </g>
+              {/* grietas: dependen de los días sin entrar (24 → 1, 27 → 2, 29 → 3) */}
+              {cracks >= 1 && (
+                <g pointerEvents="none" stroke="#7f1d1d" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M190 100 l8 14 -9 10 10 14" />
+                  {cracks >= 2 && <path d="M224 104 l-7 12 8 9 -6 14" />}
+                  {cracks >= 3 && <path d="M160 130 l12 6 -4 10 12 6" />}
+                </g>
+              )}
+              {/* día 3: carpa de campaña y picos sobre el chanchito */}
+              {tentsOn && (
+                <g pointerEvents="none">
+                  <polygon points="128,98 150,72 172,98" fill="#f97316" stroke="#9a3412" strokeWidth="3" strokeLinejoin="round" />
+                  <polygon points="144,98 150,84 156,98" fill="#7c2d12" />
+                  <g className="gc-bob">
+                    <line x1="236" y1="124" x2="252" y2="98" stroke="#92400e" strokeWidth="4" strokeLinecap="round" />
+                    <path d="M243 96 Q252 90 262 100" stroke="#52525b" strokeWidth="4" fill="none" strokeLinecap="round" />
+                  </g>
+                </g>
+              )}
               {/* día 3: escalera apoyada en el chanchito, hasta la ranura */}
               {level === 3 && <Ladder />}
               {level === 0 && (
@@ -301,9 +344,18 @@ export function GoblinTrack(props: {
         {/* Mensajes sobre la escena */}
         {robbery && (
           <div className="absolute inset-x-3 top-3 rounded-2xl bg-zinc-900/90 p-3 text-center text-sm text-white shadow-lg">
-            <p className="font-semibold text-amber-300">¡Robo! Se llevaron {formatSol(BigInt(robbery.lockedLamports))} SOL a la Olla de Oro</p>
+            <p className="font-semibold text-amber-300">¡Robo! Se llevaron {formatSol(BigInt(Math.trunc(Number(robbery.lockedLamports ?? 0))))} SOL a la Olla de Oro</p>
             <p className="text-xs text-zinc-300">Queda bloqueado para evitar gastos impulsivos. Rescátalo con monedas.</p>
             <button type="button" onClick={dismissRobbery} className="mt-1 text-xs underline">
+              Entendido
+            </button>
+          </div>
+        )}
+        {emptyRaid && !robbery && (
+          <div className="absolute inset-x-3 top-3 rounded-2xl bg-zinc-900/90 p-3 text-center text-sm text-white shadow-lg">
+            <p className="font-semibold text-amber-300">Los duendes llegaron y tu chanchito estaba vacío</p>
+            <p className="text-xs text-zinc-300">No se llevaron nada, pero tu racha volvió a 0. Deposita para tener algo que proteger.</p>
+            <button type="button" onClick={dismissEmptyRaid} className="mt-1 text-xs underline">
               Entendido
             </button>
           </div>

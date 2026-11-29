@@ -13,11 +13,22 @@ function formatRemaining(ms: number) {
   return `${h} h`;
 }
 
-export function GoldPot(props: { pot: GameSave['pot']; coins: number; now: number; onRedeem: () => void }) {
+export function GoldPot(props: {
+  pot: GameSave['pot'];
+  coins: number;
+  now: number;
+  onRedeem: () => void;
+  /** Opcional: rescate pagando una penalización (1 % del monto bloqueado). Si no se pasa, el botón no aparece. */
+  onRedeemFee?: () => void;
+  feeLamports?: bigint;
+  feeBusy?: boolean;
+}) {
   const locked = props.pot.status === 'LOCKED';
   const amount = toBig(props.pot.lockedLamports);
   const remaining = potRemainingMs({ pot: props.pot }, props.now);
   const enough = props.coins >= UNLOCK_COST;
+  const feeOption = Boolean(props.onRedeemFee);
+  const fee = props.feeLamports ?? amount / 100n; // 1 %
 
   return (
     <section
@@ -36,29 +47,44 @@ export function GoldPot(props: { pot: GameSave['pot']; coins: number; now: numbe
               </p>
             </>
           ) : (
-            <p className="text-sm text-zinc-600">Vacía. Si los duendes llegan al nivel 4, aquí terminará tu ahorro.</p>
+            <p className="text-sm text-zinc-600">Vacía. Si los duendes llegan al día 30, aquí terminará tu ahorro.</p>
           )}
         </div>
       </div>
 
       {locked && (
-        <div className="mt-4 space-y-1.5">
+        <div className="mt-4 space-y-2">
           <button
             type="button"
             onClick={props.onRedeem}
             disabled={!enough}
             className="w-full rounded-2xl bg-amber-500 py-3 font-semibold text-white hover:bg-amber-600 disabled:cursor-not-allowed disabled:bg-amber-200"
           >
-            Rescatar ahorro · 🪙 {UNLOCK_COST} monedas
+            Rescatar con monedas · 🪙 {UNLOCK_COST}
           </button>
-          <p className="text-center text-xs text-amber-800">
-            Vuelve al Chanchito y la escena regresa a Día 0. Tienes 🪙 {props.coins}.
-          </p>
           {!enough && (
             <p className="text-center text-xs text-amber-800">
               Te faltan {UNLOCK_COST - props.coins} monedas. Espanta duendes o deposita para ganar más.
             </p>
           )}
+
+          {feeOption && (
+            <>
+              <p className="text-center text-xs text-amber-800">o</p>
+              <button
+                type="button"
+                onClick={props.onRedeemFee}
+                disabled={props.feeBusy}
+                className="w-full rounded-2xl border-2 border-amber-500 py-3 font-semibold text-amber-800 hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {props.feeBusy ? 'Procesando…' : `Pagar penalización del 1% (${formatSol(fee)} SOL)`}
+              </button>
+            </>
+          )}
+
+          <p className="text-center text-xs text-amber-800">
+            Vuelve al Chanchito y la escena regresa a Día 0. Tienes 🪙 {props.coins}.
+          </p>
           <p className="text-center text-xs text-zinc-500">
             Los SOL nunca salen de tu bóveda: el bloqueo solo desactiva el retiro en la app.
           </p>
